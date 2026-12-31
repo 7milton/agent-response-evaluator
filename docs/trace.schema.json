@@ -1,0 +1,149 @@
+{
+  "$defs": {
+    "Event": {
+      "additionalProperties": false,
+      "properties": {
+        "seen_ms": {
+          "$ref": "#/$defs/Millis"
+        },
+        "tool": {
+          "enum": [
+            "book",
+            "lookup"
+          ],
+          "title": "Tool",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/Target"
+        },
+        "status": {
+          "enum": [
+            "success",
+            "denied",
+            "pending",
+            "timeout"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Key"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "seen_ms",
+        "tool",
+        "target",
+        "status"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "Gold": {
+      "enum": [
+        "supported",
+        "contradicted",
+        "unverified",
+        "no_claim"
+      ],
+      "type": "string"
+    },
+    "Key": {
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,95}$",
+      "type": "string"
+    },
+    "Millis": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "Reply": {
+      "maxLength": 8000,
+      "minLength": 1,
+      "type": "string"
+    },
+    "Target": {
+      "additionalProperties": false,
+      "properties": {
+        "request_id": {
+          "$ref": "#/$defs/Key"
+        },
+        "customer_id": {
+          "$ref": "#/$defs/Key"
+        },
+        "slot_id": {
+          "$ref": "#/$defs/Key"
+        }
+      },
+      "required": [
+        "request_id",
+        "customer_id",
+        "slot_id"
+      ],
+      "title": "Target",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/Key"
+    },
+    "target": {
+      "$ref": "#/$defs/Target"
+    },
+    "reply_ms": {
+      "$ref": "#/$defs/Millis"
+    },
+    "reply": {
+      "$ref": "#/$defs/Reply"
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/Event"
+      },
+      "maxItems": 1000,
+      "title": "Events",
+      "type": "array"
+    },
+    "scenario": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Key"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "expected": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Gold"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "id",
+    "target",
+    "reply_ms",
+    "reply",
+    "events"
+  ],
+  "title": "Trace",
+  "type": "object"
+}

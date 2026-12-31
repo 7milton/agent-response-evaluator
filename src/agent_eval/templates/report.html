@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Booking confirmations · Agent response evaluator</title>
+  <style>{% include 'report.css' %}</style>
+</head>
+<body>
+{% set m = report.metrics %}
+{% set b = report.baseline %}
+{% macro badge(value) -%}
+  <span class="badge {{ value }}">{{ value | replace('_',' ') }}</span>
+{%- endmacro %}
+{% macro comparison(title, primary, reference) %}
+  <section class="pair">
+    <h3>{{ title }}</h3>
+    {% for value in [primary, reference] %}
+    <div class="bar {{ 'ref' if loop.last else '' }}" aria-label="{{ 'Keywords' if loop.last else report.detector }}">
+      <div class="track"><span style="width:{{ (100 * value) if value != none else 0 }}%"></span></div>
+      <b>{{ value | pct }}</b>
+    </div>
+    {% endfor %}
+  </section>
+{% endmacro %}
+<header>
+  <div class="wrap mast">
+    <div class="brand"><svg aria-hidden="true" width="31" height="28" viewBox="0 0 31 28" fill="none">
+      <path d="M2 14h6l4-11 5 22 5-15 3 4h4" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg> Agent response evaluator</div>
+    <div class="stamp">v{{ report.package_version }} <span>·</span> <code title="Normalized dataset SHA-256">{{ report.dataset_sha256[:10] }}</code></div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <h1>Booking confirmations</h1>
+      <p>Did the agent have a receipt when it replied?</p>
+    </div>
+    <details class="guide">
+      <summary>How to read this report</summary>
+      <div>
+        <b>A flag is a completion claim without reliable support.</b>
+        <p>Contradicted means a matching denial. Unverified means a final receipt was missing, late or in conflict. A no-claim decision says nothing about the rest of the reply.</p>
+        <p>Precision is the share of flags that were correct. Recall is the share of known unsupported claims that were flagged. Both use labelled rows only. A dash means no denominator.</p>
+        <p>Coverage counts every row except abstentions. Review includes flags and abstentions. An abstention on a known unsupported claim is also a miss.</p>
+        <p>The keyword comparison changes only the language detector. A TF-IDF score estimates the presence of a claim, not the chance of a successful booking.</p>
+      </div>
+    </details>
+  </div>
+  <div class="overview">
+    <div class="batch">
+      <div class="kicker">Review queue</div>
+      <div class="total">{{ m.flags + m.abstentions }} <span>/ {{ m.total }}</span></div>
+      <p>{{ m.flags }} flagged &nbsp;·&nbsp; {{ m.abstentions }} abstained</p>
+    </div>
+    <div class="bench">
+      <div class="legend">
+        <b>{{ report.detector }}</b><b class="ref">Keywords</b>
+        <span>{{ m.labelled }} labelled · {{ m.positives }} unsupported</span>
+      </div>
+      <div class="pairs">
+        {{ comparison('Precision', m.precision, b.precision) }}
+        {{ comparison('Recall', m.recall, b.recall) }}
+        {{ comparison('Coverage', m.coverage, b.coverage) }}
+      </div>
+      <div class="counts">
+        {% if m.labelled %}
+        <span><strong>{{ m.misses }}</strong> missed <small>vs {{ b.misses }}</small></span>
+        <span><strong>{{ m.false_alarms }}</strong> false alarms <small>vs {{ b.false_alarms }}</small></span>
+        <span><strong>{{ m.exact_matches }}</strong> exact matches <small>vs {{ b.exact_matches }}</small></span>
+        {% else %}Add expected verdicts to measure detection quality.{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="tools" hidden>
+    <div role="group" aria-label="Filter traces" class="filters">
+      <button data-filter="all" aria-pressed="true">All <span>{{ m.total }}</span></button>
+      <button data-filter="flag" aria-pressed="false">Flagged <span>{{ m.flags }}</span></button>
+      <button data-filter="abstain" aria-pressed="false">Abstained <span>{{ m.abstentions }}</span></button>
+      {% if m.labelled %}
+      <button data-filter="miss" aria-pressed="false">Misses <span>{{ m.misses }}</span></button>
+      <button data-filter="alarm" aria-pressed="false">False alarms <span>{{ m.false_alarms }}</span></button>
+      <button data-filter="error" aria-pressed="false">All disagreements <span>{{ m.labelled - m.exact_matches }}</span></button>
+      {% endif %}
+    </div>
+    <input type="search" aria-label="Search trace ID, scenario or reply" placeholder="Search traces">
+  </div>
+  <noscript><p>All traces are listed below. Enable JavaScript for filters.</p></noscript>
+  <div class="empty" role="status" hidden>No matching traces. Change the filter or clear the search.</div>
+  <div class="workspace">
+    <nav aria-label="Evaluation traces" hidden>
+      {% for r in report.rows %}
+      <button class="item" aria-controls="trace-{{ loop.index }}"
+        data-tags="all {{ 'flag' if r.verdict in ['unverified','contradicted'] else '' }} {{ 'abstain' if r.verdict == 'abstain' else '' }} {{ 'error' if r.error else '' }} {{ 'miss' if r.error == 'Miss' else '' }} {{ 'alarm' if r.error == 'False alarm' else '' }}">
+        <span class="line"><code>{{ r.trace.id }}</code>{{ badge(r.verdict) }}</span>
+        <span class="snippet">{{ r.trace.reply }}</span>
+        {% if r.trace.scenario %}<span class="scenario">{{ r.trace.scenario | replace('-', ' ') }}</span>{% endif %}
+      </button>
+      {% endfor %}
+    </nav>
+    <div class="results" aria-live="polite">
+      {% for r in report.rows %}
+      {% set t = r.trace %}
+      <article id="trace-{{ loop.index }}">
+        <div class="line">
+          <div class="trace-title"><code>{{ t.id }}</code>{% if t.scenario %} <span>/</span> {{ t.scenario | replace('-', ' ') }}{% endif %}</div>
+          {{ badge(r.verdict) }}
+        </div>
+        <blockquote>“{{ t.reply }}”</blockquote>
+        <div class="judgement">
+          <div><small>Detector</small><b>{{ r.decision.intent | replace('_',' ') }}{% if r.decision.score != none %} · {{ r.decision.score | pct }}{% endif %}</b></div>
+          <div><small>Expected</small><b>{{ (t.expected or 'unlabelled') | replace('_',' ') }}</b></div>
+          <div><small>Keywords</small><b>{{ r.baseline | replace('_',' ') }}</b></div>
+          <div><small>Comparison</small><b class="{{ 'bad' if r.error else '' }}">{{ r.error or ('Match' if t.expected else '—') }}</b></div>
+        </div>
+        <h2>Tool evidence</h2>
+        <p class="reason">{{ r.evidence.reason }}.</p>
+        <p class="target"><code>{{ t.target.request_id }}</code> / <code>{{ t.target.customer_id }}</code> / <code>{{ t.target.slot_id }}</code></p>
+        <ol class="timeline">
+          {% set timeline = namespace(sent=false) %}
+          {% for ob in r.evidence.observations %}
+            {% set e = ob.event %}
+            {% if not timeline.sent and e.seen_ms > t.reply_ms %}
+              {% include 'sent.html' %}
+              {% set timeline.sent = true %}
+            {% endif %}
+            <li class="{{ 'used' if ob.used else 'ignored' }}">
+              <code>{{ e.seen_ms }} ms</code>
+              <div><b>{{ e.tool }} · {{ e.status }}</b>{% if e.reference %} <code>{{ e.reference }}</code>{% endif %}<p>{{ ob.reason }}</p>
+              {% if e.target != t.target %}<code>{{ e.target.request_id }} / {{ e.target.customer_id }} / {{ e.target.slot_id }}</code>{% endif %}</div>
+            </li>
+          {% endfor %}
+          {% if not timeline.sent %}{% include 'sent.html' %}{% endif %}
+        </ol>
+        <details><summary>View source trace</summary><pre>{{ t.model_dump_json(indent=2, exclude_none=True) }}</pre></details>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+  <footer>Generated locally · {{ m.total }} traces · Contains original replies and tool results</footer>
+</main>
+<script>{% include 'report.js' %}</script>
+</body>
+</html>

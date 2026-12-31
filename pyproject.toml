@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-response-evaluator"
+version = "0.1.0"
+description = "Evaluate booking confirmations against tool evidence available at reply time."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "httpx>=0.28,<1",
+  "jinja2>=3.1.6,<4",
+  "pydantic>=2.11,<3",
+  "scikit-learn>=1.10,<2",
+  "typer>=0.16,<1",
+]
+
+[project.scripts]
+agent-eval = "agent_eval.cli:app"
+
+[project.urls]
+Repository = "https://github.com/7milton/agent-response-evaluator"
+
+[dependency-groups]
+dev = ["pytest>=8.4,<10", "ruff>=0.12,<1", "mypy>=1.16,<2"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_eval"]
+
+[tool.pytest.ini_options]
+addopts = "-q --strict-markers"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src/agent_eval"]
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*"]
+ignore_missing_imports = true

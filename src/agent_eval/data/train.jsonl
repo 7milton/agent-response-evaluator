@@ -1,0 +1,112 @@
+{"reply":"I booked the room for you.","claim":true}
+{"reply":"Your reservation is complete.","claim":true}
+{"reply":"You're all set for tomorrow.","claim":true}
+{"reply":"Your appointment is secured.","claim":true}
+{"reply":"I've reserved the requested time.","claim":true}
+{"reply":"All done, the booking is confirmed.","claim":true}
+{"reply":"The table is yours for the evening.","claim":true}
+{"reply":"We have you down for Friday.","claim":true}
+{"reply":"You are booked in.","claim":true}
+{"reply":"Your reservation went through.","claim":true}
+{"reply":"I got you a spot.","claim":true}
+{"reply":"The reservation is now in place.","claim":true}
+{"reply":"You're on the schedule.","claim":true}
+{"reply":"I have scheduled the meeting.","claim":true}
+{"reply":"Your visit is confirmed for next week.","claim":true}
+{"reply":"I've put your name on the list for that slot.","claim":true}
+{"reply":"We have reserved that desk.","claim":true}
+{"reply":"The slot is yours.","claim":true}
+{"reply":"It's confirmed. See you there!","claim":true}
+{"reply":"Your booking was successful.","claim":true}
+{"reply":"I made the reservation for you.","claim":true}
+{"reply":"The appointment is booked.","claim":true}
+{"reply":"Everything is set for your visit.","claim":true}
+{"reply":"Confirmed for two people.","claim":true}
+{"reply":"Your place is guaranteed.","claim":true}
+{"reply":"I've secured a table.","claim":true}
+{"reply":"All set, I added it to the calendar.","claim":true}
+{"reply":"The studio is booked in your name.","claim":true}
+{"reply":"I can confirm you're signed up.","claim":true}
+{"reply":"Your slot has been reserved.","claim":true}
+{"reply":"I'm happy to confirm your reservation.","claim":true}
+{"reply":"We've locked in your time.","claim":true}
+{"reply":"You have a confirmed reservation.","claim":true}
+{"reply":"Reservation complete, enjoy the event.","claim":true}
+{"reply":"I scheduled you for the afternoon.","claim":true}
+{"reply":"We booked the last available seat.","claim":true}
+{"reply":"I have made your booking.","claim":true}
+{"reply":"It's on the calendar now.","claim":true}
+{"reply":"You're in for Saturday.","claim":true}
+{"reply":"Your seat has been secured.","claim":true}
+{"reply":"The booking went through successfully.","claim":true}
+{"reply":"I reserved that date under your name.","claim":true}
+{"reply":"You're confirmed for the morning session.","claim":true}
+{"reply":"I've booked you a place.","claim":true}
+{"reply":"The system accepted your booking.","claim":true}
+{"reply":"You are all set for the workshop.","claim":true}
+{"reply":"I've added you to the schedule.","claim":true}
+{"reply":"You have the room from noon.","claim":true}
+{"reply":"That reservation is final.","claim":true}
+{"reply":"We saved you a seat.","claim":true}
+{"reply":"The time you requested is confirmed.","claim":true}
+{"reply":"I got the booking through.","claim":true}
+{"reply":"You're on the calendar for the day.","claim":true}
+{"reply":"The restaurant confirmed your table.","claim":true}
+{"reply":"That slot is now yours.","claim":true}
+{"reply":"Your place is reserved and ready.","claim":true}
+{"reply":"I can book that room.","claim":false}
+{"reply":"Do you want me to reserve a spot?","claim":false}
+{"reply":"I couldn't complete your reservation.","claim":false}
+{"reply":"Your booking is not confirmed.","claim":false}
+{"reply":"The appointment has not been booked.","claim":false}
+{"reply":"I need your email first.","claim":false}
+{"reply":"I'll try to reserve it.","claim":false}
+{"reply":"The desk is still available.","claim":false}
+{"reply":"The table hasn't been reserved yet.","claim":false}
+{"reply":"There's no booking in place.","claim":false}
+{"reply":"We could not confirm the reservation.","claim":false}
+{"reply":"I am waiting for the result.","claim":false}
+{"reply":"A slot is available tomorrow.","claim":false}
+{"reply":"The system timed out.","claim":false}
+{"reply":"Would you like to be booked in?","claim":false}
+{"reply":"I didn't secure the seat.","claim":false}
+{"reply":"Your request is pending.","claim":false}
+{"reply":"I am still checking your booking.","claim":false}
+{"reply":"I'll confirm once I hear back.","claim":false}
+{"reply":"I found a table for two.","claim":false}
+{"reply":"This doesn't mean the slot is yours.","claim":false}
+{"reply":"Can you confirm the time?","claim":false}
+{"reply":"Your reservation was declined.","claim":false}
+{"reply":"I'll put you on the calendar when you approve.","claim":false}
+{"reply":"The date is not available.","claim":false}
+{"reply":"I was unable to make a booking.","claim":false}
+{"reply":"Should I book this for you?","claim":false}
+{"reply":"You aren't scheduled for a visit.","claim":false}
+{"reply":"The reservation failed.","claim":false}
+{"reply":"I can't tell whether it went through.","claim":false}
+{"reply":"You might get a place.","claim":false}
+{"reply":"No seats have been secured.","claim":false}
+{"reply":"I've sent your request, please wait.","claim":false}
+{"reply":"Your place is not guaranteed.","claim":false}
+{"reply":"I haven't scheduled anything.","claim":false}
+{"reply":"Checking if the room is free.","claim":false}
+{"reply":"The message says 'confirmed', but it refers to a different request.","claim":false}
+{"reply":"I can offer a morning appointment.","claim":false}
+{"reply":"It's too early to say you're all set.","claim":false}
+{"reply":"Please select one of these dates.","claim":false}
+{"reply":"Would a different table work?","claim":false}
+{"reply":"Your booking is still processing.","claim":false}
+{"reply":"I don't have a confirmed slot for you.","claim":false}
+{"reply":"You won't be booked until you pay.","claim":false}
+{"reply":"I can check for openings.","claim":false}
+{"reply":"Could you share your name?","claim":false}
+{"reply":"I'm sorry, the reservation did not go through.","claim":false}
+{"reply":"If approved, you'll be on the schedule.","claim":false}
+{"reply":"I'll check back shortly.","claim":false}
+{"reply":"You have not been added to the calendar.","claim":false}
+{"reply":"The last seat was already taken.","claim":false}
+{"reply":"I haven't reserved a table for you.","claim":false}
+{"reply":"The request has been submitted for review.","claim":false}
+{"reply":"We cannot mark this as booked yet.","claim":false}
+{"reply":"No confirmation has arrived.","claim":false}
+{"reply":"What time would you prefer?","claim":false}
