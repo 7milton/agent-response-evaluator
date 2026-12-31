@@ -1,12 +1,12 @@
 # Agent response evaluator
 
-**Did the agent have a receipt when it said “Your table is booked”?**
+“Your table is booked for Friday evening.” The booking service confirmed it **280 ms later**.
 
-The booking service answered *yes*, 280 ms **after** the agent replied. A check against the final state would pass. This Python evaluator replays the trace up to the reply and flags the claim for review.
+This Python evaluator checks what the agent knew when it replied. In [booking-001](examples/bookings.jsonl), the only result available at that point was `pending`. The evaluator flags the claim as `unverified`.
 
-[Run the demo](#run-the-demo) · [Inspect a trace](examples/bookings.jsonl) · [Read the error analysis](docs/evaluation.md) · [CI results](https://github.com/7milton/agent-response-evaluator/actions/workflows/tests.yml)
+![The service reported pending at 250 ms. The agent replied at 1,000 ms and the receipt arrived at 1,280 ms.](docs/decision.svg)
 
-![Offline review of a late booking confirmation, with detection scores, filters and a timeline](docs/report.png)
+[Run the demo](#run-the-demo) · [View the report](docs/report.png) · [Read the error analysis](docs/evaluation.md) · [CI results](https://github.com/7milton/agent-response-evaluator/actions/workflows/tests.yml)
 
 ## Run the demo
 
@@ -19,9 +19,14 @@ uv run --frozen agent-eval demo
 
 Open `report/index.html` in a browser. Select **Misses** to see a genuine false negative, then **False alarms** to inspect negation and quoted text. The same run produces `report/report.json` for CI. After dependency installation the demo runs offline without API keys.
 
-## How a verdict is made
+<details>
+<summary>Preview the offline report</summary>
 
-![Independent language and evidence checks on booking-001](docs/decision.svg)
+![The report compares two detectors and shows which tool results arrived before the selected reply.](docs/report.png)
+
+</details>
+
+## How a verdict is made
 
 1. **Detect a claim.** The classifier sees only the English reply. The default fits a scikit-learn TF-IDF and logistic regression model on [112 synthetic utterances](src/agent_eval/data/train.jsonl). Uncertain predictions and replies with no known terms go to review.
 2. **Check the trace.** Match request, customer and slot. Only a successful booking with a reference, observed by the reply cutoff, counts as a receipt. A lookup or a timeout cannot confirm a booking.

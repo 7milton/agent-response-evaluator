@@ -22,6 +22,7 @@ def test_demo_creates_a_portable_report(tmp_path):
     assert "booking-062" in html
     assert "97.4%" in html
     assert "Arrived after the reply" in html
+    assert "+280 ms" in html
     assert 'src="http' not in html
 
 

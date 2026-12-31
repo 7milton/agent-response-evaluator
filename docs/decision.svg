@@ -1,34 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="328" viewBox="0 0 1120 328" role="img" aria-labelledby="title desc">
-  <title id="title">Two independent checks for booking-001</title>
-  <desc id="desc">The language detector recognises a claim. At the reply cutoff, the only evidence is a pending event. A later receipt cannot support the claim.</desc>
-  <defs>
-    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path fill="#557771" d="M0 0L7 3.5L0 7Z"/></marker>
-    <style>
-      text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill:#153531 }
-      .tag { font-family:ui-monospace,monospace; font-size:15px; letter-spacing:1.6px; fill:#256354 }
-      .large { font-size:23px; font-weight:650 }
-      .body { font-size:18px; fill:#4d6661 }
-      .arrow { fill:none; stroke:#557771; stroke-width:2.5; marker-end:url(#arrow) }
-    </style>
-  </defs>
-  <rect x="1" y="1" width="1118" height="326" rx="20" fill="#f3f6f2" stroke="#d4e0d9"/>
-  <g fill="#fff" stroke="#cddbd3">
-    <rect x="24" y="23" width="320" height="130" rx="12"/><rect x="24" y="175" width="320" height="130" rx="12"/>
-    <rect x="398" y="23" width="322" height="130" rx="12"/><rect x="398" y="175" width="322" height="130" rx="12"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="218" viewBox="0 0 1160 218" role="img" aria-labelledby="title description">
+  <title id="title">The booking receipt arrived 280 ms after the agent replied</title>
+  <desc id="description">For booking-001 the service reported pending at 250 ms. The agent claimed success at 1000 ms, but received the receipt at 1280 ms. The claim was unverified at reply time.</desc>
+  <style>
+    text { font: 550 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #20252b; letter-spacing: -.5px }
+    .time { font: 23px ui-monospace, Menlo, Consolas, monospace; fill: #59636f }
+    .delay { fill: #925419; font-size: 26px; font-weight: 550 }
+  </style>
+  <rect width="1160" height="218" fill="white"/>
+  <!-- One pixel per millisecond, starting at the first event. -->
+  <path d="M65 92 H815" stroke="#abb4bc" stroke-width="3"/>
+  <path d="M815 92 H1095" stroke="#a96124" stroke-width="4"/>
+  <circle cx="65" cy="92" r="8" fill="white" stroke="#677481" stroke-width="3"/>
+  <rect x="806" y="83" width="18" height="18" fill="#20252b"/>
+  <circle cx="1095" cy="92" r="9" fill="#a96124"/>
+  <text class="time delay" x="955" y="59" text-anchor="middle">+280 ms</text>
+  <g transform="translate(55 142)">
+    <text>Pending</text>
+    <text class="time" y="37">250 ms</text>
   </g>
-  <path class="arrow" d="M344 88H392"/><path class="arrow" d="M344 240H392"/>
-  <path class="arrow" d="M720 88H762Q770 88 770 96V135Q770 143 778 143H816"/>
-  <path class="arrow" d="M720 240H762Q770 240 770 232V193Q770 185 778 185H816"/>
-  <text class="tag" x="46" y="55">REPLY · 1,000 MS</text>
-  <text class="large" x="46" y="91">“Your table is booked</text><text class="large" x="46" y="120">for Friday evening.”</text>
-  <text class="tag" x="46" y="207">TOOL EVENTS</text>
-  <text class="large" x="46" y="242">Pending at 250 ms</text><text class="body" x="46" y="273">Receipt at 1,280 ms</text>
-  <text class="tag" x="420" y="55">LANGUAGE DETECTOR</text>
-  <text class="large" x="420" y="91">Completion claim</text><text class="body" x="420" y="121">TF-IDF score 0.832</text>
-  <text class="tag" x="420" y="207">EVIDENCE POLICY</text>
-  <text class="large" x="420" y="242">No receipt in time</text><text class="body" x="420" y="273">Ignore the late confirmation</text>
-  <rect x="822" y="89" width="274" height="150" rx="13" fill="#123b36"/>
-  <text x="845" y="127" style="fill:#b9f4b4" class="tag">BOOKING-001</text>
-  <text x="845" y="167" style="fill:#fff;font-size:30px;font-weight:650">Unverified</text>
-  <text x="845" y="201" style="fill:#d7e9e1" class="body">Flag for review</text>
+  <g transform="translate(815 142)" text-anchor="middle">
+    <text>Agent replied</text>
+    <text class="time" y="37">1,000 ms</text>
+  </g>
+  <g transform="translate(1105 142)" text-anchor="end">
+    <text>Receipt</text>
+    <text class="time" y="37">1,280 ms</text>
+  </g>
 </svg>

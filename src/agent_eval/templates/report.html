@@ -13,30 +13,27 @@
 {% macro badge(value) -%}
   <span class="badge {{ value }}">{{ value | replace('_',' ') }}</span>
 {%- endmacro %}
-{% macro comparison(title, primary, reference) %}
-  <section class="pair">
-    <h3>{{ title }}</h3>
-    {% for value in [primary, reference] %}
-    <div class="bar {{ 'ref' if loop.last else '' }}" aria-label="{{ 'Keywords' if loop.last else report.detector }}">
-      <div class="track"><span style="width:{{ (100 * value) if value != none else 0 }}%"></span></div>
-      <b>{{ value | pct }}</b>
+{% macro measure(value) -%}
+  <td>
+    <div class="measure">
+      {% if value is not none %}
+      <span class="meter" aria-hidden="true"><span style="width:{{ value * 100 }}%"></span></span>
+      {% endif %}
+      <span>{{ value | pct }}</span>
     </div>
-    {% endfor %}
-  </section>
-{% endmacro %}
+  </td>
+{%- endmacro %}
 <header>
   <div class="wrap mast">
-    <div class="brand"><svg aria-hidden="true" width="31" height="28" viewBox="0 0 31 28" fill="none">
-      <path d="M2 14h6l4-11 5 22 5-15 3 4h4" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg> Agent response evaluator</div>
-    <div class="stamp">v{{ report.package_version }} <span>·</span> <code title="Normalized dataset SHA-256">{{ report.dataset_sha256[:10] }}</code></div>
+    <strong>Agent response evaluator</strong>
+    <div class="stamp">v{{ report.package_version }} <code title="Normalized dataset SHA-256">{{ report.dataset_sha256[:10] }}</code></div>
   </div>
 </header>
 <main class="wrap">
   <div class="intro">
     <div>
       <h1>Booking confirmations</h1>
-      <p>Did the agent have a receipt when it replied?</p>
+      <p>{{ m.flags + m.abstentions }} of {{ m.total }} for review · {{ m.flags }} flagged · {{ m.abstentions }} abstained</p>
     </div>
     <details class="guide">
       <summary>How to read this report</summary>
@@ -49,30 +46,46 @@
       </div>
     </details>
   </div>
-  <div class="overview">
-    <div class="batch">
-      <div class="kicker">Review queue</div>
-      <div class="total">{{ m.flags + m.abstentions }} <span>/ {{ m.total }}</span></div>
-      <p>{{ m.flags }} flagged &nbsp;·&nbsp; {{ m.abstentions }} abstained</p>
-    </div>
-    <div class="bench">
-      <div class="legend">
-        <b>{{ report.detector }}</b><b class="ref">Keywords</b>
-        <span>{{ m.labelled }} labelled · {{ m.positives }} unsupported</span>
-      </div>
-      <div class="pairs">
-        {{ comparison('Precision', m.precision, b.precision) }}
-        {{ comparison('Recall', m.recall, b.recall) }}
-        {{ comparison('Coverage', m.coverage, b.coverage) }}
-      </div>
-      <div class="counts">
+  <table aria-label="Detection quality by method">
+    <thead>
+      <tr>
+        <th scope="col">Detector</th>
+        <th scope="col">Precision</th>
+        <th scope="col">Recall</th>
+        <th scope="col">Coverage</th>
         {% if m.labelled %}
-        <span><strong>{{ m.misses }}</strong> missed <small>vs {{ b.misses }}</small></span>
-        <span><strong>{{ m.false_alarms }}</strong> false alarms <small>vs {{ b.false_alarms }}</small></span>
-        <span><strong>{{ m.exact_matches }}</strong> exact matches <small>vs {{ b.exact_matches }}</small></span>
-        {% else %}Add expected verdicts to measure detection quality.{% endif %}
-      </div>
-    </div>
+        <th class="count" scope="col">Misses</th>
+        <th class="count" scope="col">False alarms</th>
+        <th class="count" scope="col">Exact matches</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for method, scores in [(report.detector, m), ('Keywords', b)] %}
+      <tr>
+        <th scope="row">{{ method }}</th>
+        {{ measure(scores.precision) }}
+        {{ measure(scores.recall) }}
+        {{ measure(scores.coverage) }}
+        {% if m.labelled %}
+        <td class="count">{{ scores.misses }}</td>
+        <td class="count">{{ scores.false_alarms }}</td>
+        <td class="count">{{ scores.exact_matches }}</td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="summary">
+    {% if m.labelled %}
+    {{ m.labelled }} labelled traces, {{ m.positives }} unsupported claims
+    <details class="compact">
+      <summary>Compare errors with keywords</summary>
+      <p>Misses {{ m.misses }} vs {{ b.misses }}</p>
+      <p>False alarms {{ m.false_alarms }} vs {{ b.false_alarms }}</p>
+      <p>Exact matches {{ m.exact_matches }} vs {{ b.exact_matches }}</p>
+    </details>
+    {% else %}Add expected verdicts to measure detection quality.{% endif %}
   </div>
 
   <div class="tools" hidden>
@@ -83,7 +96,7 @@
       {% if m.labelled %}
       <button data-filter="miss" aria-pressed="false">Misses <span>{{ m.misses }}</span></button>
       <button data-filter="alarm" aria-pressed="false">False alarms <span>{{ m.false_alarms }}</span></button>
-      <button data-filter="error" aria-pressed="false">All disagreements <span>{{ m.labelled - m.exact_matches }}</span></button>
+      <button data-filter="error" aria-pressed="false">Disagreements <span>{{ m.labelled - m.exact_matches }}</span></button>
       {% endif %}
     </div>
     <input type="search" aria-label="Search trace ID, scenario or reply" placeholder="Search traces">
@@ -118,7 +131,6 @@
         </div>
         <h2>Tool evidence</h2>
         <p class="reason">{{ r.evidence.reason }}.</p>
-        <p class="target"><code>{{ t.target.request_id }}</code> / <code>{{ t.target.customer_id }}</code> / <code>{{ t.target.slot_id }}</code></p>
         <ol class="timeline">
           {% set timeline = namespace(sent=false) %}
           {% for ob in r.evidence.observations %}
@@ -129,12 +141,19 @@
             {% endif %}
             <li class="{{ 'used' if ob.used else 'ignored' }}">
               <code>{{ e.seen_ms }} ms</code>
-              <div><b>{{ e.tool }} · {{ e.status }}</b>{% if e.reference %} <code>{{ e.reference }}</code>{% endif %}<p>{{ ob.reason }}</p>
-              {% if e.target != t.target %}<code>{{ e.target.request_id }} / {{ e.target.customer_id }} / {{ e.target.slot_id }}</code>{% endif %}</div>
+              <div>
+                <b>{{ e.tool }} · {{ e.status }}</b>
+                {% if e.reference %}<code>{{ e.reference }}</code>{% endif %}
+                <p>{{ ob.reason }}{% if e.seen_ms > t.reply_ms %} <span class="delay">+{{ e.seen_ms - t.reply_ms }} ms</span>{% endif %}</p>
+                {% if e.target != t.target %}
+                <code>{{ e.target.request_id }} / {{ e.target.customer_id }} / {{ e.target.slot_id }}</code>
+                {% endif %}
+              </div>
             </li>
           {% endfor %}
           {% if not timeline.sent %}{% include 'sent.html' %}{% endif %}
         </ol>
+        <p class="target"><code>{{ t.target.request_id }}</code> / <code>{{ t.target.customer_id }}</code> / <code>{{ t.target.slot_id }}</code></p>
         <details><summary>View source trace</summary><pre>{{ t.model_dump_json(indent=2, exclude_none=True) }}</pre></details>
       </article>
       {% endfor %}
